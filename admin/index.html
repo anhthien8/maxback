@@ -168,6 +168,10 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
     <input id="mUrl" type="url" placeholder="https://www.san.com/register?ref=MACODE" autocomplete="off">
     <label for="mHome">Link trang chủ kèm mã ref (tuỳ chọn — có thì /reg trỏ về đây)</label>
     <input id="mHome" type="url" placeholder="https://www.san.com/?ref=MACODE" autocomplete="off">
+    <div id="mIbWrap">
+      <label for="mIb">Link đăng ký IB (riêng sàn Forex) — công khai tại <code id="mIbPub"></code></label>
+      <input id="mIb" type="url" placeholder="https://partner.san.com/signup?ref=MACODE" autocomplete="off">
+    </div>
     <label for="mRate">Tỷ lệ cashback (%)</label>
     <input id="mRate" type="number" min="0" max="100" step="1">
     <label for="mNote">Ghi chú chính sách sàn</label>
@@ -217,7 +221,7 @@ async function load() {
 async function persist(e) {
   const r = await fetch("../api/links?slug=" + encodeURIComponent(e.slug), {
     method: "PATCH", headers: {"content-type":"application/json", "x-admin-pass": sessionStorage.getItem("maxback-pass") || ""},
-    body: JSON.stringify({name:e.name, rate:e.rate, url:e.url, home_url:e.home_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
+    body: JSON.stringify({name:e.name, rate:e.rate, url:e.url, home_url:e.home_url || "", ib_url:e.ib_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
   });
   if (!r.ok) throw new Error("Không lưu được (" + r.status + ")");
 }
@@ -248,7 +252,10 @@ function render() {
       <td><div class="copy">
         <code title="${esc(publicLink(e.slug))}">/reg/${esc(e.slug)}</code>
         <button data-copy="${esc(e.slug)}">Copy</button>
-      </div></td>
+      </div>${e.ib_url ? `<div class="copy" style="margin-top:6px">
+        <code title="${esc(location.origin + "/ib/" + e.slug)}">/ib/${esc(e.slug)}</code>
+        <button data-copy="${esc(e.slug)}" data-kind="ib">Copy</button>
+      </div>` : ""}</td>
       <td><button class="pill ${e.status}" data-toggle="${esc(e.slug)}" title="Bấm để đổi trạng thái">${e.status === "active" ? "Đang chạy" : "Tạm dừng"}</button></td>
       <td><div class="actions">
         <button data-edit="${esc(e.slug)}">Sửa</button>
@@ -262,10 +269,10 @@ document.addEventListener("click", async ev => {
   if (!t) return;
 
   if (t.dataset.copy) {
-    const slug = t.dataset.copy;
-    try { await navigator.clipboard.writeText(publicLink(slug)); } catch {
+    const link = t.dataset.kind === "ib" ? location.origin + "/ib/" + t.dataset.copy : publicLink(t.dataset.copy);
+    try { await navigator.clipboard.writeText(link); } catch {
       const ta = document.createElement("textarea");
-      ta.value = publicLink(slug); document.body.appendChild(ta); ta.select();
+      ta.value = link; document.body.appendChild(ta); ta.select();
       document.execCommand("copy"); ta.remove();
     }
     t.textContent = "Đã copy"; t.classList.add("done");
@@ -287,6 +294,9 @@ document.addEventListener("click", async ev => {
     $("mSlug").value = editing.slug;
     $("mUrl").value = editing.url || "";
     $("mHome").value = editing.home_url || "";
+    $("mIb").value = editing.ib_url || "";
+    $("mIbPub").textContent = "/ib/" + editing.slug;
+    $("mIbWrap").hidden = editing.type !== "Forex";
     $("mRate").value = editing.rate || 0;
     $("mNote").value = editing.note || "";
     $("mSub").textContent = "Link công khai: " + publicLink(editing.slug);
@@ -305,7 +315,10 @@ $("mSave").onclick = () => {
   const home = $("mHome").value.trim();
   if (home && !/^https?:\/\//i.test(home)) { toast("Link trang chủ phải bắt đầu bằng http(s)://"); return; }
   editing.url = url;
+  const ib = $("mIb").value.trim();
+  if (ib && !/^https?:\/\//i.test(ib)) { toast("Link IB phải bắt đầu bằng http(s)://"); return; }
   editing.home_url = home;
+  editing.ib_url = ib;
   editing.note = $("mNote").value.trim();
   editing.rate = Math.max(0, Math.min(100, +$("mRate").value || 0));
   persist(editing).then(() => { $("overlay").classList.remove("open"); render(); toast("Đã lưu " + editing.name); }).catch(err => toast(err.message));

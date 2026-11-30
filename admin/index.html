@@ -88,13 +88,14 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
 .overlay{position:fixed;inset:0;background:rgba(8,10,16,.7);display:none;place-items:center;padding:20px;z-index:20}
 .overlay.open{display:grid}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;
-  width:100%;max-width:480px}
+  width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow-y:auto}
 .modal h2{font-size:18px;margin-bottom:4px}
 .modal .sub{color:var(--muted);font-size:13.5px;margin-bottom:20px}
 .modal label{display:block;font-size:13px;color:var(--muted);margin:16px 0 7px}
-.modal input{width:100%;background:var(--paper2);border:1px solid var(--line);color:var(--ink);
+.modal input,.modal textarea{width:100%;background:var(--paper2);border:1px solid var(--line);color:var(--ink);
   padding:11px 13px;border-radius:8px;font:400 14px var(--font)}
-.modal input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.modal textarea{resize:vertical;line-height:1.5}
+.modal input:focus,.modal textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .modal input[readonly]{color:var(--muted);font-family:var(--mono);font-size:13px}
 .modal .foot{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
 
@@ -169,6 +170,8 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
     <input id="mHome" type="url" placeholder="https://www.san.com/?ref=MACODE" autocomplete="off">
     <label for="mRate">Tỷ lệ cashback (%)</label>
     <input id="mRate" type="number" min="0" max="100" step="1">
+    <label for="mNote">Ghi chú chính sách sàn</label>
+    <textarea id="mNote" rows="5" maxlength="5000" placeholder="VD: hoa hồng 40%, thanh toán thứ 2 hằng tuần, KYC bắt buộc..."></textarea>
     <div class="foot">
       <button class="btn" id="mCancel">Huỷ</button>
       <button class="btn btn-primary" id="mSave">Lưu</button>
@@ -206,7 +209,7 @@ function toast(msg) {
 }
 
 async function load() {
-  const r = await fetch("../api/links", { cache: "no-store" });
+  const r = await fetch("../api/links", { cache: "no-store", headers: {"x-admin-pass": sessionStorage.getItem("maxback-pass") || ""} });
   if (!r.ok) throw new Error("API links trả về " + r.status);
   DATA = await r.json();
   render();
@@ -214,7 +217,7 @@ async function load() {
 async function persist(e) {
   const r = await fetch("../api/links?slug=" + encodeURIComponent(e.slug), {
     method: "PATCH", headers: {"content-type":"application/json", "x-admin-pass": sessionStorage.getItem("maxback-pass") || ""},
-    body: JSON.stringify({name:e.name, rate:e.rate, url:e.url, home_url:e.home_url || "", status:e.status, type:e.type || "Crypto"})
+    body: JSON.stringify({name:e.name, rate:e.rate, url:e.url, home_url:e.home_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
   });
   if (!r.ok) throw new Error("Không lưu được (" + r.status + ")");
 }
@@ -285,6 +288,7 @@ document.addEventListener("click", async ev => {
     $("mUrl").value = editing.url || "";
     $("mHome").value = editing.home_url || "";
     $("mRate").value = editing.rate || 0;
+    $("mNote").value = editing.note || "";
     $("mSub").textContent = "Link công khai: " + publicLink(editing.slug);
     $("overlay").classList.add("open");
     setTimeout(() => $("mUrl").focus(), 50);
@@ -302,6 +306,7 @@ $("mSave").onclick = () => {
   if (home && !/^https?:\/\//i.test(home)) { toast("Link trang chủ phải bắt đầu bằng http(s)://"); return; }
   editing.url = url;
   editing.home_url = home;
+  editing.note = $("mNote").value.trim();
   editing.rate = Math.max(0, Math.min(100, +$("mRate").value || 0));
   persist(editing).then(() => { $("overlay").classList.remove("open"); render(); toast("Đã lưu " + editing.name); }).catch(err => toast(err.message));
 };

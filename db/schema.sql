@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS exchange_links (
   slug TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   rate INTEGER NOT NULL DEFAULT 0 CHECK (rate BETWEEN 0 AND 100),
+  cpa INTEGER, -- fixed USD cashback per account; when set, shown instead of rate %
   pop INTEGER NOT NULL DEFAULT 0,
   url TEXT NOT NULL,
   home_url TEXT, -- homepage URL carrying the ref code; /reg prefers it over url

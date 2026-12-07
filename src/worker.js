@@ -38,7 +38,7 @@ async function reg(slug, req, env, ctx, kind = "reg") {
 async function links(req, env, url) {
   if (req.method === "GET") {
     const { results } = await env.DB.prepare(
-      "SELECT l.slug,l.name,l.rate,l.pop,l.url,l.home_url,l.note,l.status,l.type,l.ib_url,(SELECT count(*) FROM clicks c WHERE c.slug=l.slug) AS clicks,(SELECT count(*) FROM clicks c WHERE c.slug='ib:'||l.slug) AS ib_clicks FROM exchange_links l ORDER BY l.pop DESC"
+      "SELECT l.slug,l.name,l.rate,l.cpa,l.pop,l.url,l.home_url,l.note,l.status,l.type,l.ib_url,(SELECT count(*) FROM clicks c WHERE c.slug=l.slug) AS clicks,(SELECT count(*) FROM clicks c WHERE c.slug='ib:'||l.slug) AS ib_clicks FROM exchange_links l ORDER BY l.pop DESC"
     ).all();
     const admin = env.ADMIN_HASH && (await sha256(req.headers.get("x-admin-pass") || "")) === env.ADMIN_HASH;
     if (!admin) for (const r of results) delete r.note; // policy notes are admin-only
@@ -49,12 +49,13 @@ async function links(req, env, url) {
   const slug = url.searchParams.get("slug") || "";
   const b = await req.json().catch(() => ({}));
   const rate = Number(b.rate);
+  const cpa = b.cpa === "" || b.cpa == null ? null : Number(b.cpa);
   const ok = SLUG.test(slug) && typeof b.name === "string" && b.name.length > 0 && b.name.length <= 100
-    && Number.isInteger(rate) && rate >= 0 && rate <= 100 && /^https?:\/\//i.test(b.url || "") && (!b.home_url || /^https?:\/\//i.test(b.home_url)) && (!b.ib_url || /^https?:\/\//i.test(b.ib_url)) && (b.note == null || (typeof b.note === "string" && b.note.length <= 5000)) && ["active", "paused"].includes(b.status);
+    && Number.isInteger(rate) && rate >= 0 && rate <= 100 && /^https?:\/\//i.test(b.url || "") && (!b.home_url || /^https?:\/\//i.test(b.home_url)) && (cpa === null || (Number.isInteger(cpa) && cpa > 0 && cpa <= 100000)) && (!b.ib_url || /^https?:\/\//i.test(b.ib_url)) && (b.note == null || (typeof b.note === "string" && b.note.length <= 5000)) && ["active", "paused"].includes(b.status);
   if (!ok) return json({ error: "Invalid link fields" }, 400);
   const row = await env.DB.prepare(
-    "UPDATE exchange_links SET name=?,rate=?,url=?,home_url=?,ib_url=?,note=?,status=?,type=?,updated_at=datetime('now') WHERE slug=? RETURNING *"
-  ).bind(b.name, rate, b.url, b.home_url || null, b.ib_url || null, b.note || null, b.status, b.type || "Crypto", slug).first();
+    "UPDATE exchange_links SET name=?,rate=?,cpa=?,url=?,home_url=?,ib_url=?,note=?,status=?,type=?,updated_at=datetime('now') WHERE slug=? RETURNING *"
+  ).bind(b.name, rate, cpa, b.url, b.home_url || null, b.ib_url || null, b.note || null, b.status, b.type || "Crypto", slug).first();
   return row ? json(row) : json({ error: "Link not found" }, 404);
 }
 

@@ -32,6 +32,9 @@ INSERT INTO exchange_links (slug,name,rate,pop,url,status,type) values
 ('ultima','Ultima Markets',40,3,'https://ultgo.com/la-com/vn/V8EZnFf8','active','Forex'),
 ('startrader','StarTrader',40,3,'https://www.startrader.com/vn/live-account/?affid=MjQzODM2ODQ=&ibpRebateCode=MjQzODM2ODRTVDEwMjEy','active','Forex'),
 ('hfm','HFM',40,3,'https://www.hfreg-vn.com/sv/en/?refid=372195&acid=l823wzrjtr','active','Forex'),
+('polymarket','Polymarket',20,3,'https://ref.howtotrade.blog/v2/click-bKMP2-XxKMK6-Y2NVp-665ddd93?tl=1&sa=htt','active','Prediction'),
+('dooprime','Doo Prime',0,3,'https://ref.howtotrade.blog/v2/click-bKYzG-XxKMK6-J09wO-ba1d4608?tl=1&sa=cpa','active','Forex'),
+('pepperstone','Pepperstone',0,3,'https://ref.howtotrade.blog/v2/click-B7k7z-XxKMK6-x9zMJ-f5722ad7?tl=1&sa=cpa-maxback','active','Forex'),
 ('vantage','Vantage',55,3,'https://www.vantagemarkets.com/','active','Forex')
 on conflict (slug) do update set name=excluded.name,rate=excluded.rate,pop=excluded.pop,url=excluded.url,status=excluded.status,type=excluded.type,updated_at=datetime('now');
 

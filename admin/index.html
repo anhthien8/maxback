@@ -174,6 +174,8 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
     </div>
     <label for="mRate">Tỷ lệ cashback (%)</label>
     <input id="mRate" type="number" min="0" max="100" step="1">
+    <label for="mCpa">Cashback cố định (USD / tài khoản, tuỳ chọn — có thì hiển thị thay cho %)</label>
+    <input id="mCpa" type="number" min="1" step="1" placeholder="VD: 50">
     <label for="mNote">Ghi chú chính sách sàn</label>
     <textarea id="mNote" rows="5" maxlength="5000" placeholder="VD: hoa hồng 40%, thanh toán thứ 2 hằng tuần, KYC bắt buộc..."></textarea>
     <div class="foot">
@@ -221,7 +223,7 @@ async function load() {
 async function persist(e) {
   const r = await fetch("../api/links?slug=" + encodeURIComponent(e.slug), {
     method: "PATCH", headers: {"content-type":"application/json", "x-admin-pass": sessionStorage.getItem("maxback-pass") || ""},
-    body: JSON.stringify({name:e.name, rate:e.rate, url:e.url, home_url:e.home_url || "", ib_url:e.ib_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
+    body: JSON.stringify({name:e.name, rate:e.rate, cpa:e.cpa || null, url:e.url, home_url:e.home_url || "", ib_url:e.ib_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
   });
   if (!r.ok) throw new Error("Không lưu được (" + r.status + ")");
 }
@@ -245,7 +247,7 @@ function render() {
         <img src="../logos/${esc(e.slug)}.png" alt="" width="28" height="28" loading="lazy">
         <div><div class="nm">${esc(e.name)}</div><div class="sl">${esc(e.slug)}</div></div>
       </div></td>
-      <td class="rate">${e.rate ? e.rate + "%" : "—"}</td>
+      <td class="rate">${e.cpa ? "$" + e.cpa : e.rate ? e.rate + "%" : "—"}</td>
       <td class="urlcell">${e.url
         ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" title="${esc(e.url)}">${esc(e.url)}</a>`
         : `<span class="empty">Chưa có link</span>`}</td>
@@ -298,6 +300,7 @@ document.addEventListener("click", async ev => {
     $("mIbPub").textContent = "/ib/" + editing.slug;
     $("mIbWrap").hidden = editing.type !== "Forex";
     $("mRate").value = editing.rate || 0;
+    $("mCpa").value = editing.cpa || "";
     $("mNote").value = editing.note || "";
     $("mSub").textContent = "Link công khai: " + publicLink(editing.slug);
     $("overlay").classList.add("open");
@@ -321,6 +324,7 @@ $("mSave").onclick = () => {
   editing.ib_url = ib;
   editing.note = $("mNote").value.trim();
   editing.rate = Math.max(0, Math.min(100, +$("mRate").value || 0));
+  editing.cpa = Math.round(+$("mCpa").value) || null;
   persist(editing).then(() => { $("overlay").classList.remove("open"); render(); toast("Đã lưu " + editing.name); }).catch(err => toast(err.message));
 };
 

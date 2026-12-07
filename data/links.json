@@ -33,6 +33,9 @@
     { "slug": "ultima", "name": "Ultima Markets", "rate": 40, "pop": 3, "url": "https://ultgo.com/la-com/vn/V8EZnFf8", "status": "active", "type": "Forex" },
     { "slug": "startrader", "name": "StarTrader", "rate": 40, "pop": 3, "url": "https://www.startrader.com/vn/live-account/?affid=MjQzODM2ODQ=&ibpRebateCode=MjQzODM2ODRTVDEwMjEy", "status": "active", "type": "Forex" },
     { "slug": "hfm", "name": "HFM", "rate": 40, "pop": 3, "url": "https://www.hfreg-vn.com/sv/en/?refid=372195&acid=l823wzrjtr", "status": "active", "type": "Forex" },
+    { "slug": "polymarket", "name": "Polymarket", "rate": 20, "pop": 3, "url": "https://ref.howtotrade.blog/v2/click-bKMP2-XxKMK6-Y2NVp-665ddd93?tl=1&sa=htt", "status": "active", "type": "Prediction" },
+    { "slug": "dooprime", "name": "Doo Prime", "rate": 0, "cpa": 50, "pop": 3, "url": "https://ref.howtotrade.blog/v2/click-bKYzG-XxKMK6-J09wO-ba1d4608?tl=1&sa=cpa", "status": "active", "type": "Forex" },
+    { "slug": "pepperstone", "name": "Pepperstone", "rate": 0, "cpa": 50, "pop": 3, "url": "https://ref.howtotrade.blog/v2/click-B7k7z-XxKMK6-x9zMJ-f5722ad7?tl=1&sa=cpa-maxback", "status": "active", "type": "Forex" },
     { "slug": "puprime",   "name": "PU Prime",   "rate": 60, "pop": 3,  "url": "https://www.puprime.com/",       "status": "active", "type": "Forex" },
     { "slug": "vantage",   "name": "Vantage",    "rate": 55, "pop": 3,  "url": "https://www.vantagemarkets.com/", "status": "active", "type": "Forex" }
   ]

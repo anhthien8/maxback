@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS exchange_links (
   url TEXT NOT NULL,
   home_url TEXT, -- homepage URL carrying the ref code; /reg prefers it over url
   ib_url TEXT, -- IB/partner signup link (Forex); served at /ib/:slug
+  sub_url TEXT, -- sub-IB signup link; served at /sub/:slug
   note TEXT, -- admin-only notes on the exchange's policy
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','paused')),
   type TEXT NOT NULL DEFAULT 'Crypto',

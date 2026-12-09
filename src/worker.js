@@ -1,6 +1,7 @@
 // MaxBack on Cloudflare Workers + D1.
 //   GET  /reg/:slug   -> 302 to home_url (homepage carrying the ref code) if set, else the referral URL (logs a click)
 //   GET  /ib/:slug    -> 302 to the exchange's IB (partner) signup URL, Forex brokers
+//   GET  /sub/:slug   -> 302 to the exchange's sub-IB signup URL
 //   GET  /api/links   -> list links (public)
 //   PATCH /api/links?slug=x -> update a link (needs x-admin-pass header)
 // Everything else is served from static assets.
@@ -25,20 +26,21 @@ async function sha256(v) {
 async function reg(slug, req, env, ctx, kind = "reg") {
   slug = slug.toLowerCase();
   if (!SLUG.test(slug)) return page(400, "Link không hợp lệ", "<h1>Thiếu mã sàn</h1><p>Đường dẫn cần có dạng <b>/reg/ten-san</b>.</p><a href='/'>Về trang chủ</a>");
-  const ex = await env.DB.prepare(kind === "ib"
-    ? "SELECT name,NULLIF(ib_url,'') AS url,status FROM exchange_links WHERE slug=?"
+  const label = kind === "sub" ? "Sub IB" : "IB";
+  const ex = await env.DB.prepare(kind !== "reg"
+    ? `SELECT name,NULLIF(${kind}_url,'') AS url,status FROM exchange_links WHERE slug=?`
     : "SELECT name,COALESCE(NULLIF(home_url,''),url) AS url,status FROM exchange_links WHERE slug=?").bind(slug).first();
-  if (ex && !ex.url) return page(404, "Chưa có link IB", `<h1>${esc(ex.name)} chưa có link IB</h1><p>Sàn này chưa nhận đăng ký đối tác IB.</p><a href='/#exchanges'>Xem các sàn đối tác</a>`);
+  if (ex && !ex.url) return page(404, `Chưa có link ${label}`, `<h1>${esc(ex.name)} chưa có link ${label}</h1><p>Sàn này chưa nhận đăng ký đối tác ${label}.</p><a href='/#exchanges'>Xem các sàn đối tác</a>`);
   if (!ex) return page(404, "Sàn không tồn tại", `<h1>Không tìm thấy “${esc(slug)}”</h1><p>Sàn này chưa có trong danh sách đối tác.</p><a href='/#exchanges'>Xem các sàn đối tác</a>`);
   if (ex.status !== "active") return page(503, "Sàn tạm dừng", `<h1>${esc(ex.name)} tạm dừng nhận đăng ký</h1><p>Vui lòng chọn sàn khác.</p><a href='/#exchanges'>Xem các sàn đối tác</a>`);
-  ctx.waitUntil(env.DB.prepare("INSERT INTO clicks (slug,country) VALUES (?,?)").bind(kind === "ib" ? "ib:" + slug : slug, req.cf?.country || null).run().catch(() => {}));
+  ctx.waitUntil(env.DB.prepare("INSERT INTO clicks (slug,country) VALUES (?,?)").bind(kind === "reg" ? slug : kind + ":" + slug, req.cf?.country || null).run().catch(() => {}));
   return new Response(null, { status: 302, headers: { location: ex.url, "cache-control": "no-store", "referrer-policy": "strict-origin-when-cross-origin" } });
 }
 
 async function links(req, env, url) {
   if (req.method === "GET") {
     const { results } = await env.DB.prepare(
-      "SELECT l.slug,l.name,l.rate,l.cpa,l.pop,l.url,l.home_url,l.note,l.status,l.type,l.ib_url,(SELECT count(*) FROM clicks c WHERE c.slug=l.slug) AS clicks,(SELECT count(*) FROM clicks c WHERE c.slug='ib:'||l.slug) AS ib_clicks FROM exchange_links l ORDER BY l.pop DESC"
+      "SELECT l.slug,l.name,l.rate,l.cpa,l.pop,l.url,l.home_url,l.note,l.status,l.type,l.ib_url,l.sub_url,(SELECT count(*) FROM clicks c WHERE c.slug=l.slug) AS clicks,(SELECT count(*) FROM clicks c WHERE c.slug='ib:'||l.slug) AS ib_clicks,(SELECT count(*) FROM clicks c WHERE c.slug='sub:'||l.slug) AS sub_clicks FROM exchange_links l ORDER BY l.pop DESC"
     ).all();
     const admin = env.ADMIN_HASH && (await sha256(req.headers.get("x-admin-pass") || "")) === env.ADMIN_HASH;
     if (!admin) for (const r of results) delete r.note; // policy notes are admin-only
@@ -51,11 +53,11 @@ async function links(req, env, url) {
   const rate = Number(b.rate);
   const cpa = b.cpa === "" || b.cpa == null ? null : Number(b.cpa);
   const ok = SLUG.test(slug) && typeof b.name === "string" && b.name.length > 0 && b.name.length <= 100
-    && Number.isInteger(rate) && rate >= 0 && rate <= 100 && /^https?:\/\//i.test(b.url || "") && (!b.home_url || /^https?:\/\//i.test(b.home_url)) && (cpa === null || (Number.isInteger(cpa) && cpa > 0 && cpa <= 100000)) && (!b.ib_url || /^https?:\/\//i.test(b.ib_url)) && (b.note == null || (typeof b.note === "string" && b.note.length <= 5000)) && ["active", "paused"].includes(b.status);
+    && Number.isInteger(rate) && rate >= 0 && rate <= 100 && /^https?:\/\//i.test(b.url || "") && (!b.home_url || /^https?:\/\//i.test(b.home_url)) && (cpa === null || (Number.isInteger(cpa) && cpa > 0 && cpa <= 100000)) && (!b.ib_url || /^https?:\/\//i.test(b.ib_url)) && (!b.sub_url || /^https?:\/\//i.test(b.sub_url)) && (b.note == null || (typeof b.note === "string" && b.note.length <= 5000)) && ["active", "paused"].includes(b.status);
   if (!ok) return json({ error: "Invalid link fields" }, 400);
   const row = await env.DB.prepare(
-    "UPDATE exchange_links SET name=?,rate=?,cpa=?,url=?,home_url=?,ib_url=?,note=?,status=?,type=?,updated_at=datetime('now') WHERE slug=? RETURNING *"
-  ).bind(b.name, rate, cpa, b.url, b.home_url || null, b.ib_url || null, b.note || null, b.status, b.type || "Crypto", slug).first();
+    "UPDATE exchange_links SET name=?,rate=?,cpa=?,url=?,home_url=?,ib_url=?,sub_url=?,note=?,status=?,type=?,updated_at=datetime('now') WHERE slug=? RETURNING *"
+  ).bind(b.name, rate, cpa, b.url, b.home_url || null, b.ib_url || null, b.sub_url || null, b.note || null, b.status, b.type || "Crypto", slug).first();
   return row ? json(row) : json({ error: "Link not found" }, 404);
 }
 
@@ -67,6 +69,7 @@ export default {
       if (p.startsWith("/reg/")) return await reg(decodeURIComponent(p.slice(5)), req, env, ctx);
       if (p === "/reg") return await reg("", req, env, ctx);
       if (p.startsWith("/ib/")) return await reg(decodeURIComponent(p.slice(4)), req, env, ctx, "ib");
+      if (p.startsWith("/sub/")) return await reg(decodeURIComponent(p.slice(5)), req, env, ctx, "sub");
       if (p === "/api/links") return await links(req, env, url);
     } catch (e) {
       return json({ error: "Database unavailable" }, 503);

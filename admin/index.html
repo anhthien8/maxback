@@ -172,6 +172,8 @@ tbody tr:hover{background:rgba(255,255,255,.025)}
       <label for="mIb">Link đăng ký IB (riêng sàn Forex) — công khai tại <code id="mIbPub"></code></label>
       <input id="mIb" type="url" placeholder="https://partner.san.com/signup?ref=MACODE" autocomplete="off">
     </div>
+    <label for="mSubIb">Link đăng ký Sub IB — công khai tại <code id="mSubIbPub"></code></label>
+    <input id="mSubIb" type="url" placeholder="https://partner.san.com/signup?subib=MACODE" autocomplete="off">
     <label for="mRate">Tỷ lệ cashback (%)</label>
     <input id="mRate" type="number" min="0" max="100" step="1">
     <label for="mCpa">Cashback cố định (USD / tài khoản, tuỳ chọn — có thì hiển thị thay cho %)</label>
@@ -223,7 +225,7 @@ async function load() {
 async function persist(e) {
   const r = await fetch("../api/links?slug=" + encodeURIComponent(e.slug), {
     method: "PATCH", headers: {"content-type":"application/json", "x-admin-pass": sessionStorage.getItem("maxback-pass") || ""},
-    body: JSON.stringify({name:e.name, rate:e.rate, cpa:e.cpa || null, url:e.url, home_url:e.home_url || "", ib_url:e.ib_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
+    body: JSON.stringify({name:e.name, rate:e.rate, cpa:e.cpa || null, url:e.url, home_url:e.home_url || "", ib_url:e.ib_url || "", sub_url:e.sub_url || "", note:e.note || "", status:e.status, type:e.type || "Crypto"})
   });
   if (!r.ok) throw new Error("Không lưu được (" + r.status + ")");
 }
@@ -257,6 +259,9 @@ function render() {
       </div>${e.ib_url ? `<div class="copy" style="margin-top:6px">
         <code title="${esc(location.origin + "/ib/" + e.slug)}">/ib/${esc(e.slug)}</code>
         <button data-copy="${esc(e.slug)}" data-kind="ib">Copy</button>
+      </div>` : ""}${e.sub_url ? `<div class="copy" style="margin-top:6px">
+        <code title="${esc(location.origin + "/sub/" + e.slug)}">/sub/${esc(e.slug)}</code>
+        <button data-copy="${esc(e.slug)}" data-kind="sub">Copy</button>
       </div>` : ""}</td>
       <td><button class="pill ${e.status}" data-toggle="${esc(e.slug)}" title="Bấm để đổi trạng thái">${e.status === "active" ? "Đang chạy" : "Tạm dừng"}</button></td>
       <td><div class="actions">
@@ -271,7 +276,7 @@ document.addEventListener("click", async ev => {
   if (!t) return;
 
   if (t.dataset.copy) {
-    const link = t.dataset.kind === "ib" ? location.origin + "/ib/" + t.dataset.copy : publicLink(t.dataset.copy);
+    const link = t.dataset.kind ? location.origin + "/" + t.dataset.kind + "/" + t.dataset.copy : publicLink(t.dataset.copy);
     try { await navigator.clipboard.writeText(link); } catch {
       const ta = document.createElement("textarea");
       ta.value = link; document.body.appendChild(ta); ta.select();
@@ -298,6 +303,8 @@ document.addEventListener("click", async ev => {
     $("mHome").value = editing.home_url || "";
     $("mIb").value = editing.ib_url || "";
     $("mIbPub").textContent = "/ib/" + editing.slug;
+    $("mSubIb").value = editing.sub_url || "";
+    $("mSubIbPub").textContent = "/sub/" + editing.slug;
     $("mIbWrap").hidden = editing.type !== "Forex";
     $("mRate").value = editing.rate || 0;
     $("mCpa").value = editing.cpa || "";
@@ -320,7 +327,10 @@ $("mSave").onclick = () => {
   editing.url = url;
   const ib = $("mIb").value.trim();
   if (ib && !/^https?:\/\//i.test(ib)) { toast("Link IB phải bắt đầu bằng http(s)://"); return; }
+  const sub = $("mSubIb").value.trim();
+  if (sub && !/^https?:\/\//i.test(sub)) { toast("Link Sub IB phải bắt đầu bằng http(s)://"); return; }
   editing.home_url = home;
+  editing.sub_url = sub;
   editing.ib_url = ib;
   editing.note = $("mNote").value.trim();
   editing.rate = Math.max(0, Math.min(100, +$("mRate").value || 0));

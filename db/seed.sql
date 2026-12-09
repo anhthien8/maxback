@@ -35,6 +35,8 @@ INSERT INTO exchange_links (slug,name,rate,pop,url,status,type) values
 ('polymarket','Polymarket',20,3,'https://ref.howtotrade.blog/v2/click-bKMP2-XxKMK6-Y2NVp-665ddd93?tl=1&sa=htt','active','Prediction'),
 ('dooprime','Doo Prime',0,3,'https://ref.howtotrade.blog/v2/click-bKYzG-XxKMK6-J09wO-ba1d4608?tl=1&sa=cpa','active','Forex'),
 ('pepperstone','Pepperstone',0,3,'https://ref.howtotrade.blog/v2/click-B7k7z-XxKMK6-x9zMJ-f5722ad7?tl=1&sa=cpa-maxback','active','Forex'),
-('vantage','Vantage',55,3,'https://www.vantagemarkets.com/','active','Forex')
+('vantage','Vantage',55,3,'https://www.vantagemarkets.com/','active','Forex'),
+('primexbt','PrimeXBT',40,3,'https://primexbt.com/','active','Crypto'),
+('mhmarkets','MH Markets',40,3,'https://www.mhmarkets.com/','active','Forex')
 on conflict (slug) do update set name=excluded.name,rate=excluded.rate,pop=excluded.pop,url=excluded.url,status=excluded.status,type=excluded.type,updated_at=datetime('now');
 

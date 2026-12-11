@@ -5,6 +5,7 @@
 //   GET  /api/links   -> list links (public)
 //   PATCH /api/links?slug=x -> update a link (needs x-admin-pass header)
 // Everything else is served from static assets.
+import { handleMail, runDue } from "./mail.js";
 const SLUG = /^[a-z0-9-]{2,40}$/;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -71,9 +72,14 @@ export default {
       if (p.startsWith("/ib/")) return await reg(decodeURIComponent(p.slice(4)), req, env, ctx, "ib");
       if (p.startsWith("/sub/")) return await reg(decodeURIComponent(p.slice(5)), req, env, ctx, "sub");
       if (p === "/api/links") return await links(req, env, url);
+      const m = await handleMail(p, req, env, ctx, url);
+      if (m) return m;
     } catch (e) {
       return json({ error: "Database unavailable" }, 503);
     }
     return env.ASSETS.fetch(req);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runDue(env));
   },
 };

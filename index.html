@@ -495,6 +495,7 @@ footer a:hover { color: var(--color-ink); }
     <h2 data-i18n="close.h2">Phí của bạn đang sinh hoa hồng cho ai đó. Hãy chắc chắn đó là bạn.</h2>
     <p data-i18n="close.p">Đăng ký miễn phí trong 2 phút. Thưởng chào mừng tới 10.000 USDT.</p>
     <form class="signup" id="signupForm">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <input type="email" required placeholder="Email của bạn" data-i18n-ph="close.ph" aria-label="Email">
       <button class="btn" type="submit" data-i18n="close.btn">Bắt đầu nhận Cashback</button>
     </form>
@@ -742,13 +743,22 @@ function feedRow(initial) {
 for (let i = 0; i < 5; i++) feedRow(true);
 setInterval(feedRow, 4000);
 
-// ---------- signup (demo) ----------
-document.getElementById("signupForm").addEventListener("submit", e => {
+// ---------- signup -> /api/subscribe (welcome email sequence) ----------
+document.getElementById("signupForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const email = e.target.querySelector("input").value.trim();
+  const f = e.target, inp = f.querySelector('input[type=email]'), btn = f.querySelector("button"), note = document.getElementById("signupNote");
+  const email = inp.value.trim();
   if (!email) return;
-  document.getElementById("signupNote").textContent = (T["close.demo"] || "{email}").replace("{email}", email);
-  e.target.reset();
+  btn.disabled = true; note.style.color = "";
+  try {
+    const r = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, lang: LANG, hp: f.querySelector('[name=website]').value, src: "home" }) });
+    const d = await r.json().catch(() => ({}));
+    note.textContent = d.msg || (r.ok ? email : "Error");
+    if (d.ok) { f.reset(); if (window.gtag) gtag("event", "generate_lead", { method: "email" }); }
+    else note.style.color = "#ffb4a8";
+  } catch (_) { note.textContent = "Network error"; note.style.color = "#ffb4a8"; }
+  btn.disabled = false;
 });
 
 // ---------- boot language ----------

@@ -39,6 +39,7 @@
     { "slug": "puprime",   "name": "PU Prime",   "rate": 60, "pop": 3,  "url": "https://www.puprime.com/",       "status": "active", "type": "Forex" },
     { "slug": "vantage",   "name": "Vantage",    "rate": 55, "pop": 3,  "url": "https://www.vantagemarkets.com/", "status": "active", "type": "Forex" },
     { "slug": "primexbt", "name": "PrimeXBT", "rate": 40, "pop": 3, "url": "https://primexbt.com/", "status": "active", "type": "Crypto" },
-    { "slug": "mhmarkets", "name": "MH Markets", "rate": 40, "pop": 3, "url": "https://www.mhmarkets.com/", "status": "active", "type": "Forex" }
+    { "slug": "mhmarkets", "name": "MH Markets", "rate": 40, "pop": 3, "url": "https://www.mhmarkets.com/", "status": "active", "type": "Forex" },
+    { "slug": "mubite", "name": "Mubite", "rate": 10, "pop": 3, "url": "https://mubite.com/register?ref=Z8E3ZFDE", "status": "active", "type": "Prop" }
   ]
 }

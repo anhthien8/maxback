@@ -28,7 +28,7 @@
     { "slug": "million",   "name": "Million",   "rate": 80, "pop": 2,  "url": "https://www.million.com/",      "status": "active" },
     { "slug": "mgbx",      "name": "MGBX",      "rate": 80, "pop": 2,  "url": "https://www.mgbx.com/",         "status": "active" },
     { "slug": "bitbase",   "name": "Bitbase",   "rate": 40, "pop": 2,  "url": "https://www.bitbase.com/",       "status": "active" },
-    { "slug": "cmc",       "name": "CMC Markets", "rate": 40, "pop": 3, "url": "https://partner-portal.cmcmarkets.com/Affiliates/SignUp?Referral=22062", "status": "active", "type": "Forex" },
+    { "slug": "cmc",       "name": "CMC Markets", "rate": 40, "pop": 3, "url": "https://client-portal.cmcmarkets.com/?Referral=27034&GroupId=2887", "status": "active", "type": "Forex" },
     { "slug": "gtc", "name": "GTC", "rate": 40, "pop": 3, "url": "https://mygtcportal.com/agent_register?token=Aitlcowwe2owwwww", "status": "active", "type": "Forex" },
     { "slug": "ultima", "name": "Ultima Markets", "rate": 40, "pop": 3, "url": "https://ultgo.com/la-com/vn/V8EZnFf8", "status": "active", "type": "Forex" },
     { "slug": "startrader", "name": "StarTrader", "rate": 40, "pop": 3, "url": "https://www.startrader.com/vn/live-account/?affid=MjQzODM2ODQ=&ibpRebateCode=MjQzODM2ODRTVDEwMjEy", "status": "active", "type": "Forex" },

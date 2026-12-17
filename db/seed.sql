@@ -27,7 +27,7 @@ INSERT INTO exchange_links (slug,name,rate,pop,url,status,type) values
 ('million','Million',80,2,'https://www.million.com/','active','Crypto'),
 ('mgbx','MGBX',80,2,'https://www.mgbx.com/','active','Crypto'),
 ('bitbase','Bitbase',40,2,'https://www.bitbase.com/','active','Crypto'),
-('cmc','CMC Markets',40,3,'https://partner-portal.cmcmarkets.com/Affiliates/SignUp?Referral=22062','active','Forex'),
+('cmc','CMC Markets',40,3,'https://client-portal.cmcmarkets.com/?Referral=27034&GroupId=2887','active','Forex'),
 ('gtc','GTC',40,3,'https://mygtcportal.com/agent_register?token=Aitlcowwe2owwwww','active','Forex'),
 ('ultima','Ultima Markets',40,3,'https://ultgo.com/la-com/vn/V8EZnFf8','active','Forex'),
 ('startrader','StarTrader',40,3,'https://www.startrader.com/vn/live-account/?affid=MjQzODM2ODQ=&ibpRebateCode=MjQzODM2ODRTVDEwMjEy','active','Forex'),
